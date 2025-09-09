@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reasoning Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .question-box {
+      margin-bottom: 20px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fafafa;
+      transition: 0.3s;
+    }
+    .question-box:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .options label {
+      display: block;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    button {
+      margin: 8px 5px;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .check-btn { background: #4CAF50; color: white; }
+    .check-btn:hover { background: #45a049; }
+    .view-btn { background: #2196F3; color: white; }
+    .view-btn:hover { background: #1976D2; }
+    .finish-btn { background: #ff9800; color: white; display:block; margin:20px auto; }
+    .finish-btn:hover { background: #e68900; }
+    .result {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .correct { color: green; }
+    .wrong { color: red; }
+    .explanation {
+      margin-top: 8px;
+      background: #f1f8ff;
+      padding: 10px;
+      border-left: 4px solid #2196F3;
+      border-radius: 5px;
+      display: none;
+    }
+    #summary {
+      margin-top: 30px;
+      display: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #34495e;
+      color: #fff;
+    }
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .container { padding: 15px; }
+      button { width: 100%; margin-top: 8px; }
+      table, th, td { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Reasoning Quiz</h1>
+    <div id="quiz"></div>
+    <button class="finish-btn" onclick="showSummary()">Finish Quiz</button>
+    <div id="summary"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        "question": "1. Find the missing number: 2, 6, 12, 20, ?",
+        "options": ["28", "30", "32", "34"],
+        "answer": "30",
+        "explanation": "Pattern: n² + n → (1²+1=2, 2²+2=6, 3²+3=12, 4²+4=20, 5²+5=30)."
+      },
+      {
+        "question": "2. Which word does not belong?",
+        "options": ["Dog", "Cat", "Tiger", "Car"],
+        "answer": "Car",
+        "explanation": "All others are animals, but Car is not."
+      },
+      {
+        "question": "3. If CAT = DBU, then DOG = ?",
+        "options": ["EPH", "EOG", "ENH", "EOH"],
+        "answer": "EPH",
+        "explanation": "Each letter is shifted +1 → DOG → EPH."
+      },
+      {
+        "question": "4. Which is the odd one?",
+        "options": ["Square", "Triangle", "Circle", "Rectangle"],
+        "answer": "Circle",
+        "explanation": "Circle has no straight sides, others have."
+      },
+      {
+        "question": "5. If 5 = 25, 6 = 36, 7 = 49, then 9 = ?",
+        "options": ["81", "72", "63", "90"],
+        "answer": "81",
+        "explanation": "Pattern: n² → 9² = 81."
+      },
+      {
+        "question": "6. Which is next in the series: A, C, F, J, O, ?",
+        "options": ["Q", "R", "S", "U"],
+        "answer": "U",
+        "explanation": "Skipping letters: +2, +3, +4, +5 → Next +6 → U."
+      },
+      {
+        "question": "7. If 'EARTH' is coded as 'FCVUI', then 'MOON' is coded as?",
+        "options": ["NPPQ", "NPPM", "NQPO", "NPPO"],
+        "answer": "NPPQ",
+        "explanation": "Each letter +1 → MOON → NPPQ."
+      },
+      {
+        "question": "8. Find the odd number: 11, 13, 17, 19, 21",
+        "options": ["11", "13", "17", "21"],
+        "answer": "21",
+        "explanation": "21 is not prime, others are."
+      },
+      {
+        "question": "9. Which is next: 2, 4, 12, 48, ?",
+        "options": ["240", "120", "192", "300"],
+        "answer": "240",
+        "explanation": "Multiply by 2, 3, 4, 5 → Next ×5 → 48×5=240."
+      },
+      {
+        "question": "10. If MONDAY = 123456, then TUESDAY = ?",
+        "options": ["789456", "768456", "789654", "786459"],
+        "answer": "789456",
+        "explanation": "Assign sequential numbers to letters."
+      }
+    ];
+
+    const quizContainer = document.getElementById("quiz");
+
+    quizData.forEach((q, index) => {
+      const box = document.createElement("div");
+      box.className = "question-box";
+
+      box.innerHTML = `
+        <p><b>${q.question}</b></p>
+        <div class="options">
+          ${q.options.map(opt => `
+            <label>
+              <input type="radio" name="q${index}" value="${opt}"> ${opt}
+            </label>
+          `).join('')}
+        </div>
+        <button class="check-btn" onclick="checkAnswer(${index})">Check Answer</button>
+        <button class="view-btn" onclick="toggleExplanation(${index})">View Explanation</button>
+        <div id="result${index}" class="result"></div>
+        <div id="exp${index}" class="explanation">${q.explanation}</div>
+      `;
+
+      quizContainer.appendChild(box);
+    });
+
+    function checkAnswer(index) {
+      const q = quizData[index];
+      const options = document.getElementsByName("q" + index);
+      let selected = "";
+      for (const opt of options) {
+        if (opt.checked) selected = opt.value;
+      }
+      const result = document.getElementById("result" + index);
+
+      if (!selected) {
+        result.innerHTML = "<span class='wrong'>Please select an option!</span>";
+        return;
+      }
+
+      if (selected === q.answer) {
+        result.innerHTML = `<span class="correct">✅ Correct!</span>`;
+      } else {
+        result.innerHTML = `<span class="wrong">❌ Wrong! Correct answer: ${q.answer}</span>`;
+      }
+    }
+
+    function toggleExplanation(index) {
+      const exp = document.getElementById("exp" + index);
+      exp.style.display = exp.style.display === "block" ? "none" : "block";
+    }
+
+    function showSummary() {
+      let score = 0;
+      let tableHTML = `
+        <h2>Quiz Summary</h2>
+        <table>
+          <tr>
+            <th>Q.No</th>
+            <th>Your Answer</th>
+            <th>Correct Answer</th>
+            <th>Explanation</th>
+          </tr>
+      `;
+
+      quizData.forEach((q, index) => {
+        const options = document.getElementsByName("q" + index);
+        let selected = "";
+        for (const opt of options) {
+          if (opt.checked) selected = opt.value;
+        }
+
+        if (selected === q.answer) score++;
+
+        tableHTML += `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${selected || "Not Answered"}</td>
+            <td>${q.answer}</td>
+            <td>${q.explanation}</td>
+          </tr>
+        `;
+      });
+
+      tableHTML += `</table><h3>Your Score: ${score} / ${quizData.length}</h3>`;
+      document.getElementById("summary").innerHTML = tableHTML;
+      document.getElementById("summary").style.display = "block";
+    }
+  </script>
+</body>
+</html>
